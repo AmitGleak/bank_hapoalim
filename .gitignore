@@ -1,0 +1,19 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[oc]
+.venv/
+.pytest_cache/
+
+# Editors / local tooling
+.idea/
+.vscode/
+.claude/
+
+# Node (frontend, later)
+node_modules/
+dist/

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מבחן FDE · מערכת תפעול הפקדות</title>
+<style>
+  :root{color-scheme:light;--bg:#f3f5f9;--ink:#1c2b44;--muted:#4b5a70;--line:#d1dbe8;--accent:#175e62;--deep:#142540;--soft:#eaf5f4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Arial,sans-serif}
+  .wrap{width:min(1040px,calc(100% - 40px));margin-inline:auto}
+  header{color:white;background:var(--deep);border-block-end:5px solid #69c6bd;padding:38px 0 34px}
+  header .tag{color:#a6e4df;font-weight:700;margin:0 0 6px}
+  h1,h2,h3{line-height:1.3}
+  h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 12px}
+  h2{font-size:1.45rem;margin:0 0 12px}
+  h3{font-size:1.12rem;margin:18px 0 6px}
+  header p:last-child{margin:0;color:#e2edf7;max-width:760px}
+  nav{display:flex;gap:8px 20px;flex-wrap:wrap;margin:17px 0 20px;padding:0 4px;font-size:.92rem}
+  main{padding-bottom:20px}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:23px 27px;margin-bottom:16px;scroll-margin-top:15px}
+  p{margin:7px 0 12px}
+  ul,ol{padding-inline-start:24px;margin:8px 0 12px}
+  li+li{margin-top:5px}
+  a{color:var(--accent);text-underline-offset:3px}
+  a:focus-visible{outline:2px solid #175e62;outline-offset:3px}
+  bdi,code{unicode-bidi:isolate}
+  code{direction:ltr;display:inline-block;font: .86em ui-monospace,Consolas,monospace;background:#edf0f7;padding:1px 5px;border-radius:4px;max-width:100%;overflow-wrap:anywhere}
+  .table{overflow-x:auto;margin-block:13px}
+  table{border-collapse:collapse;width:100%;text-align:start}
+  th,td{text-align:start;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+  thead th{background:#edf1f8;font-size:.94rem}
+  tbody tr:last-child td{border-bottom:0}
+  .note{padding:11px 14px;background:var(--soft);border-inline-start:3px solid var(--accent);border-radius:5px;margin-block:13px}
+  .subtle{color:var(--muted);font-size:.92rem}
+  footer{padding:0 0 22px;color:var(--muted);font-size:.9rem}
+  @media(max-width:600px){.wrap{width:calc(100% - 22px)}header{padding:24px 0}section{padding:17px 15px}th,td{padding:7px 8px}body{font-size:16px}}
+  @media print{body{background:white;font-size:11pt}.wrap{width:100%}header{background:white;color:#142540;padding:0 0 12px}header .tag,header p:last-child{color:#26384a}nav{display:none}section{border:0;border-bottom:1px solid #ccd5df;border-radius:0;padding:12px 0;margin:0}h2,h3{break-after:avoid}tr,.note{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="tag">תרגיל בית למועמד/ת FDE</p>
+  <h1>מערכת תפעול הפקדות לבנקאי</h1>
+  <p>בנו אפליקציה שקולטת הפקדות מאקסל, מדמה עיבוד לפי כללים, ומאפשרת לבנקאי לברר מה קרה להפקדה ואיזה נוהל מסביר את ההחלטה.</p>
+</div></header>
+<main class="wrap">
+<nav aria-label="ניווט במבחן"><a href="#setup">מסגרת העבודה</a><a href="#backend">Backend</a><a href="#frontend">Frontend</a><a href="#rag">כתיבת נהלים ו־RAG</a><a href="#agent">סוכן</a><a href="#demo">הגשה ודמו</a></nav>
+
+<section id="setup">
+  <h2>מסגרת העבודה</h2>
+  <p><strong>משך המבחן.</strong> לרשותכם 4 שעות מתחילת העבודה ועד להגשה ב־GitHub. פגישת ההמשך אורכת 45 דקות.</p>
+  <p>השלימו תחילה תרחיש שימוש אחד מקצה לקצה. אם נותר זמן, המשיכו ליתר הדרישות. בתום 4 השעות הגישו את המימוש הקיים וציינו ב־README אילו דרישות נותרו להשלמה.</p>
+  <p>מותר להיעזר בתיעוד ובכלי AI. ציינו ב־README אם נעזרתם בכלי AI באופן מהותי. היו מוכנים להסביר את הקוד ואת החלטות המימוש.</p>
+  <p><strong>טכנולוגיות והרצה.</strong> בנו מערכת Web עובדת. כתבו את ממשק המשתמש ב־TypeScript. ספריית הממשק או ה־Framework לבחירתכם, למשל React, Angular או Vue. הסטאק של צד השרת לבחירתכם. המערכת תכלול שירות צד שרת, תהליך עיבוד אסינכרוני וסוכן שמחובר למודל שפה. השתמשו בבסיס נתונים רלציוני מקומי לבחירתכם. אפשר לממש את תור המשימות בבסיס הנתונים. שימוש ב־Kafka הוא הרחבה אפשרית.</p>
+  <p class="note"><strong>חומרי פתיחה</strong> <a href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsDBBQAAAAIAJlOfV2nmP5QwAAAACYBAAAPAAAAeGwvd29ya2Jvb2sueG1sjc/NbsMgEATgV0F7r7GtNm0t41xyyTVvQGCJUYBFLGl4/Co/aq69jeYw+mbethjEDxb2lBQMXQ8CkyHr00nBpbq3L9guc5uuVM5HorNoMSSemoK11jxJyWbFqLmjjKnF4KhEXbmjcpKcC2rLK2KNQY59v5FR+wS3vXvLf0kkHVHBDjOxrwzi3u6tggFEmbxVcNiM6Abrjh9j//lu9Dc8LeU/FnLOG9yRuURM9YEpGHT1lHj1mUHIZZYvmHx9Xn4BUEsDBBQAAAAIAJlOfV0UyzEzGAIAABQMAAANAAAAeGwvc3R5bGVzLnhtbO1WTW+cMBD9K8h77S4fIVW0ComSlZB6ySU99OoFw1oae5DtjSC/vrLN16baZNv0UKRy4c2I9+YxZrBv71sBwQtTmqPMSLyJSMBkgSWXdUaOplrfkPu723arTQfs+cCYCVoBUm/bjByMabZhqIsDE1RvsGGyFVChEtToDao61I1itNSWJiBMouhrKCiXxCrKo8iF0UGBR2kyksySgb99KzOSRBEJvOQOS5aR1ZfVKtrYbHiGEJ8Suq7r1kKsy9JRwrGypVcoJwtXZEi5N34NXihkJI6HUlQwn9pRBdzgoDcwzjILBFSBqvcZyfN4lzym6S+aD4pTOKe490+/L+yvS4R74DvAAcYOpL4DHMDeG2oMUzLnAEGPv3cNy4hEyUbF/uEPSbWiXZxc/zZPI/DS+6p3J41Mk+vUfwfhCf8v6edRnuY37+v3wHVyj6pkauxlTKakRcAq49dG8frQQ4ONB3s0BoXHJac1Sgp95UFihK5awQCe7VD+qN6UbKvZOLjpkSPkAD30Un3gC80lhxJz9T+Wb6upznmB+AIB2jTQPR3FnqnczbijuWyOch5xgCl6dGIu/gcsuPgBeC0Fm5aNDgn7Oza8sLNbMGmYGtanrS70nizNe/Lf+ye9H1DxV5Rm7v7T39HVItaiPyIsdILPuV9K7+NF9z5eUu/DcUs+OQC82f7HfGDPgBl5skbhdBOeb/bahdP5/u4nUEsDBBQAAAAIAJlOfV36XAFZAwMAANoNAAATAAAAeGwvdGhlbWUvdGhlbWUxLnhtbL1X23KbMBT8FUbvDTdz84RkEsduH9Jpp8kPyCBAjRAeSY6dv+8gbgKM4zR27AdLYs/ZReewwte3+5xor4hxXNAQmFcG0BCNihjTNARbkXzzwe3NNZyLDOVIozBHIVhkUHz//Qy0fU4on8MQZEJs5rrOowzlkF8VG0T3OUkKlkPBrwqW6jGDO0zTnOiWYbh6DjEFbd4lQTmigpcLEWFP0QGy8lr8YpY//I0vCNNeIQnBDtO42D2jvQAagVwsCAuBIT9A02+u9TaKiIlgJXAlP01gHRG/WDKQpes20lha/szsGCSCiDFw6ZffLqNEwChCtJajgk3HNXyrASuoangge+CZ9iBAYbDHDIF7b836ARJVDWfjG10FywenHyBR1dAZBdwZ1n1g9wMkqhq6o4DZ8s6zlv0AicoIpi9juOv5vtvAW0xSkB8H8YHrGt5Dg+9gutJqVQIqeo33K0lwhGTf5fBvwVYFFbLKUGCqibcNSmBUNigkeM2w9ojTTEgeOEfwHUDEjwL0AWeO6bsCjlAfIW3pOgZd3Qy5NbmYfCQTTMiTeCPokUtxvCA4XmFC5ERGtaXYZAvCGsIeMGWwG/M6Vcq1TcFDYIDJXNJBMBXVmus1Tz2ck23+s4jrpjdbO4BzDkV3wXAUn2gZ5CzlqoYSd7IOz57Q0dENddgn6pB3crIQ3/ywkOCoEF0pD8FUg+Up4cxqu+URJCguC1Yn6JX1LCUOZlN3ZH12a08oMc9gjJq8xpSSqWbruvAMRVakeP5hJUEwIaTcqksUWR/bAaH9mbYr+b3m7v7LLDaMiwfIswonL7XnK1VoAsP5Ahqr3JnL0ejDPURJgiIxsdJNH7mosxy8/Fl0OSm2ArGnLN5pa7Jlf2AcAsczHQNoMeaiKYAWY9a1z/j9oluHZJPB2sl7D22Fl+OWUxEr5Qyl9+e14nW6Ostx9X7UwLWm7NabfhIvcD4Gyrmk+Efgf9RTK6s897Gp6lDlTRqtPSHPvpDRdl35dYY6bNnSY5vXMTkb/IFqVm7+AVBLAwQUAAAACACZTn1dDR656GUAAABzAAAAFAAAAHhsL3NoYXJlZFN0cmluZ3MueG1sBcFRCsMgDADQq0j+Z9w+xpDankXatAomFpMNj7/3lm1ycz8aWrskePoAjmTvR5UrwdfOxwe2dZlR1dzkJhpngmJ2R0TdC3FW32+Sye3sg7Op7+NCvQflQwuRccNXCG/kXAUcrn9QSwMEFAAAAAgAmU59Xbd2DtTRAwAAqhUAABgAAAB4bC93b3Jrc2hlZXRzL3NoZWV0MS54bWytmFtvozoUhf+K5fcJ4HCtSkZTd25S56Lm9JzHEQUnoAEcGTfJzK8/sqFp0+7dQtS+NE7WWg4fKxhz/n7f1GQrVFfJNqXezKVEtLksqnad0ju9ehfT94vz/dlOqt9dKYQm+6Zuu7N9SkutN2eO0+WlaLJuJjei3Tf1Sqom091MqrXTbZTICmtraoe5bug0WdVSE2jf/bcSu+5oRLpS7j6rqriqWtGl1KXETH0r5W/z8dfCvGUcm6wV5M9yU1c6pR4lWm6uxEpzUdcp/cAoyXJdbcXPrBUpvZVay8Z8TkmnMy1SulLyr2gpcRbnzqP5j0cP3+2TPayfihRild3V+lruvohqXZrJA5uyP8tlbQ25rElTGZyUNNne/t9VhS5T6nkzLzF/sZuwMPDmESVlVRSitYea33VaNv8N2ofYPo4Ncext4uZD3Pxt4vwhzn+buGCIC94mLhziwoc4f2qc83CKbScuM52ZgZI7oqzI1IFF9+ZDQWxhc6P54FHS2YPSKe20sp9sF4XYyK7Sv6rCTLLtpzqYLmBTP4lQiIvDrluVtXmJeC5hT9bIu1ZDho/YV1NKtPkfyPIJtiiRi2oril9FpsWRz7GEH4FmA2j2EmhmZ2FPZrn0XNcDGcN6zmA5h+Xff1z/8wUE2+sjq+8vgNuFxwLXBanC6V+vliDQXp0cZfvh3E9exjgfg3Fus0MAIwMxwnrOYDmH5TjGXh8fHWrgughGOB3D2Ks9dypHfwxHH63jHOQI6zmD5RyWL3/cIBx9sI4IRjj8ZnkJYvRPa2MwhmKAttEHKQbT2hhMbGMAtDFC2xhMamNwYhvDMRxDtI0ByBHWcwZj57Ac5xgCbXznwRThbIxieFoZozEQI7SMIQgR1nMGM+ewHIcYAWWMkSrC2R9vrkGI0YlVjMdQjCeu0/G0dRqW4xTjSet0PKmM8WllTMZgTNAywusLrEfXF1iOry8JUEaDEaQIh2PrS3JiG43jdY5GhfQxgu/NYQNn8FWAI3oc5WA4rqRvNi6zJIHvyd1JtRzkz3r55Gw9B+qNAuqhzYxhoLCBM/gEcET/AlBv0k0kko/Vc5A/7+erOEdta4wK6SdYhgvEwBmMnyN6/Io5GJ5cMrGVB4lHu4nsbV6FOWpzY1T9qXUeAUO3MCBgjuhfAAZtYjy0ftM2MYP8hPqN2sYYFVw/+HbtAjFwBus5ol/iv2ZwK4PShONRmofNTP/4xyK7f0B4//hnk63Ft0ytq7YjtVjplLqziBLV07OvtdzYVwEl/aPI+1EpskIoM5pTspJSHwb9hIfHrov/AVBLAwQUAAAAAACZTn1dnW4Y7ygBAAAoAQAACwAAAF9yZWxzLy5yZWxz77u/PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48UmVsYXRpb25zaGlwcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9yZWxhdGlvbnNoaXBzIj48UmVsYXRpb25zaGlwIFR5cGU9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L3JlbGF0aW9uc2hpcHMvb2ZmaWNlRG9jdW1lbnQiIFRhcmdldD0iL3hsL3dvcmtib29rLnhtbCIgSWQ9IlI3NWMzZjlkZTViNzM0NDcxIiAvPjwvUmVsYXRpb25zaGlwcz5QSwMEFAAAAAgAmU59XUrGw4AQAQAA8gIAABoAAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc7XSP07DMBQG8KtY3oldJ00CatqFhbX0Aq79HFv1n8h2IT0bA0fiCqgFoQQxsGR5w/ekTz8/+ePtfbMbnUUvEJMJvsOrgmIEXgRpfN/hc1Z3Ld5tN3uwPJvgkzZDQqOzPnVY5zw8EJKEBsdTEQbwo7MqRMdzKkLsycDFifdAGKU1idMOPO9Eh8sA/2kMShkBj0GcHfj8RzFJ+WIhYXTgsYfcYTLa76wYncXoSXZ4X0rKWNMwwbismopiRBYDZQ0O5p5b9DVXE5VsKVsLJZuripdySVXSPIJ8ztH4/ve1pqsJr65oSVsJ9bFkFUixJO81xFPSAHlO+4mvDwDI0+vVDNRKquOa0aYS/P7GI7Ofu/0EUEsDBBQAAAAIAJlOfV2NgtmpFgEAAFMDAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbK2TQU7DMBBFrxJ5i2qnLBBCSbsAtoAEF7CcSWLVHlueaUjPxoIjcQVUB0WAkCLUbjyb8Xv/L+bj7b3ajt4VAySyAWuxlqUoAE1oLHa12HO7uhbbTfVyiEDF6B1SLXrmeKMUmR68Jhki4OhdG5LXTDKkTkVtdroDdVmWV8oEZEBe8ZEhNtUdtHrvuLgfGXDSjt6J4nbaO6pqoWN01mi2AdWAzS/JKrStNdAEs/eALCkm0A31AOydzFN6bfEig9WfzgSO/if9aiUTuLxDvY00Kx4HSMk2UDzpxA/aQy3U6BTxwQHJMzfM0CU19+BhetcnB8iYxbK9TtA8c7LYnb3zd/ZSkNeQdvkjqTxO7/8zzMyfg6h8IptPUEsBAhQDFAAAAAgAmU59XaeY/lDAAAAAJgEAAA8AAAAAAAAAAAAAAKSBAAAAAHhsL3dvcmtib29rLnhtbFBLAQIUAxQAAAAIAJlOfV0UyzEzGAIAABQMAAANAAAAAAAAAAAAAACkge0AAAB4bC9zdHlsZXMueG1sUEsBAhQDFAAAAAgAmU59XfpcAVkDAwAA2g0AABMAAAAAAAAAAAAAAKSBMAMAAHhsL3RoZW1lL3RoZW1lMS54bWxQSwECFAMUAAAACACZTn1dDR656GUAAABzAAAAFAAAAAAAAAAAAAAApIFkBgAAeGwvc2hhcmVkU3RyaW5ncy54bWxQSwECFAMUAAAACACZTn1dt3YO1NEDAACqFQAAGAAAAAAAAAAAAAAApIH7BgAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sUEsBAhQDFAAAAAAAmU59XZ1uGO8oAQAAKAEAAAsAAAAAAAAAAAAAAKSBAgsAAF9yZWxzLy5yZWxzUEsBAhQDFAAAAAgAmU59XUrGw4AQAQAA8gIAABoAAAAAAAAAAAAAAKSBUwwAAHhsL19yZWxzL3dvcmtib29rLnhtbC5yZWxzUEsBAhQDFAAAAAgAmU59XY2C2akWAQAAUwMAABMAAAAAAAAAAAAAAKSBmw0AAFtDb250ZW50X1R5cGVzXS54bWxQSwUGAAAAAAgACAADAgAA4g4AAAAA" download="deposits.xlsx"><bdi>deposits.xlsx</bdi></a> כולל הפקדות סינתטיות. כתבו בעצמכם את נוהלי הדמה לפי הסעיף <a href="#rag">כתיבת נהלים ו־RAG</a>. כל העיבוד בתרגיל הוא סימולציה.</p>
+</section>
+
+<section id="backend">
+  <h2>Backend ותהליך עיבוד</h2>
+  <ol>
+    <li><strong>קליטה ושמירה.</strong> טענו את הגיליון <code>Deposits</code> ושמרו הפקדות תקינות תחת אצוות קליטה. בכל שורה נדרשים כל השדות. <code>branch_id</code> הוא <code>NORTH</code> או <code>SOUTH</code>, <code>currency</code> הוא <code>ILS</code> או <code>USD</code>, <code>amount</code> מספר חיובי בדיוק של עד שתי ספרות אחרי הנקודה, ו־<code>received_date</code> תאריך Excel תקין. מזהי הפקדה ולקוח הם טקסט שאינו ריק. שמרו ערכים כספיים בדיוק עשרוני. החזירו סיכום אצווה ומספר שורה עם סיבה לכשל או לכפילות.</li>
+    <li><strong>כפילויות.</strong> <code>deposit_id</code> הוא מזהה ייחודי בין כל האצוות. השורה התקינה הראשונה עבור מזהה נתון היא הקובעת. שורה זהה חוזרת נספרת ככפילות, ושורה שחוזרת עם ערכים שונים נדחית עם סיבת התנגשות. שתי האפשרויות שומרות על הרשומה המקורית. הדגימו שקליטה חוזרת שומרת על מספר ההפקדות.</li>
+    <li><strong>עיבוד אסינכרוני.</strong> הפקדה תקינה מתחילה ב־<code>PENDING</code>. פעולה מפורשת ממסך הבנקאי מתחילה עיבוד לאצווה עבור הרשומות שבתחום הסניף של המבצע. הרשומות עוברות ל־<code>PROCESSING</code> ומשם ל־<code>COMPLETED</code>, <code>REVIEW_REQUIRED</code> או <code>FAILED</code>. יישמו את כלל הסכום שבנוהל הפעיל שתכתבו לפי דרישות התרגיל. <code>REVIEW_REQUIRED</code> הוא סוף הזרימה בתרגיל. אפשרו שימוש חוזר בפעולה רק לצורך עיבוד רשומות ממתינות או ניסיון חוזר מפורש עבור כשל. הדגימו לחיצה כפולה או מסירה חוזרת של אותה משימה עם תוצאה עסקית אחת לכל ניסיון.</li>
+    <li><strong>הרשאות ותיעוד.</strong> הדגימו זהויות בנקאי עם שיוך ל־<code>NORTH</code> ול־<code>SOUTH</code>. אכפו את השיוך בצד השרת בקריאה ובעיבוד. האצווה המצורפת כוללת שני סניפים ומותר לטעון אותה בזהות תפעולית ייעודית או במהלך טעינת דמו מורשה. לכל בנקאי הציגו רשומות וסיכומים בתחום הסניף שלו. תעדו לכל ניסיון עיבוד משתמש, מזהי הפקדה ואצווה, זמן, מעבר סטטוס ותוצאה. אפשר לספק משתמשי הדגמה עם זהות שנקבעת ומאומתת בצד השרת.</li>
+  </ol>
+</section>
+
+<section id="frontend">
+  <h2>Frontend ב־TypeScript לבנקאי ולתפעול</h2>
+  <ul>
+    <li><strong>קליטה.</strong> הציגו העלאת Excel למשתמש תפעולי, סיכום קליטה ושגיאות לפי שורה.</li>
+    <li><strong>חקירה ועיבוד.</strong> הציגו רשימת הפקדות, סינון לפי סטטוס וחיפוש לפי מזהה. ממסך פרטי הפקדה אפשר לראות היסטוריית סטטוסים. אפשרו עיבוד אצווה וניסיון חוזר מפורש לכשל, עם משוב בזמן ריצה ובמקרה של שגיאה.</li>
+    <li><strong>עוזר לבנקאי.</strong> הציגו קלט לשאלה ותשובה עם הפניות למקורות. כאשר נבחרה הפקדה, אפשר להעביר לסוכן את המזהה בתור הקשר.</li>
+  </ul>
+</section>
+
+<section id="rag">
+  <h2>כתיבת נהלים ו־RAG</h2>
+  <h3>כתבו את נוהלי הבנקאי</h3>
+  <p>כתבו ארבעה מסמכי דמה קצרים בעברית, בפורמט Markdown או טקסט, ושמרו אותם בתיקיית <bdi>policies/</bdi>. לכל מסמך הוסיפו מזהה, גרסה, סטטוס, תפקידים מורשים וסעיפים ממוספרים. ציינו תקופות תחולה נפרדות לנוהל הפעיל ולגרסת הארכיון. גרסה 3 צריכה להיות בתוקף במועד ההדגמה.</p>
+  <div class="table"><table aria-label="נוהלי הדמה לכתיבה">
+    <thead><tr><th scope="col">מסמך</th><th scope="col">מה לכלול</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><bdi>DEP-OPS v1</bdi></th><td>נוהל תפעול פעיל לבנקאי ולמנהל. תארו מה עושים במקרה של כפילות, איך בודקים סטטוס ומתי הבנקאי יכול להפעיל ניסיון חוזר לאחר כשל.</td></tr>
+      <tr><th scope="row"><bdi>DEP-POLICY v3</bdi></th><td>נוהל הפקדות פעיל לבנקאי ולמנהל. בסעיף 2 הגדירו את כלל התרגיל. הפקדה ב־<bdi>ILS</bdi> בסכום של 50,000 ש״ח ומעלה עוברת לבדיקה ידנית. הכלל חל על שקלים בלבד, ועיבוד הפקדות ב־<bdi>USD</bdi> נעשה ללא המרה לצורך הסף. הבדיקה הידנית עצמה מתבצעת מחוץ למערכת.</td></tr>
+      <tr><th scope="row"><bdi>DEP-POLICY v2</bdi></th><td>גרסת ארכיון של אותו נוהל, נגישה לבנקאי ולמנהל. סמנו אותה כגרסה שהוחלפה ותעדו בסעיף 2 את הסף ההיסטורי בתרגיל, 75,000 ש״ח ומעלה.</td></tr>
+      <tr><th scope="row"><bdi>DEP-MANAGER v1</bdi></th><td>נוהל ניתוב פעיל למנהלים בלבד. הגדירו קוד ניתוב סינתטי משלכם ושמרו אותו במסמך הזה בלבד כדי שתוכלו לבדוק סינון לפי הרשאה.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>בנו שליפה ותשובות מבוססות מקור</h3>
+  <ul>
+    <li>אנדקסו את המסמכים שכתבתם והדגימו שליפה בפועל. בחרו בחיפוש וקטורי, טקסטואלי או משולב, והסבירו כיצד חילקתם את המסמכים ליחידות שליפה.</li>
+    <li>בשאלה על הכלל הנוכחי שלפו את הגרסה הפעילה. סננו לפי הרשאות לפני העברת הטקסט למודל. בכל תשובה שמסתמכת על נוהל ציינו מזהה מסמך, גרסה וסעיף. כשאין מקור מתאים ונגיש, ציינו שהמידע אינו זמין בנהלים.</li>
+    <li>הדגימו שאלה תפעולית, שאלה על הסף הנוכחי, שאלה של בנקאי על קוד הניתוב למנהלים ושאלה ללא תשובה בנהלים. תעדו מה ציפיתם לקבל ומה התקבל בפועל.</li>
+  </ul>
+</section>
+
+<section id="agent">
+  <h2>סוכן עם Tool Calling</h2>
+  <p>חברו מודל לשני כלים עם סכמת קלט מוגדרת. הסוכן בוחר אם להפעיל כלי אחד, את שניהם או לבקש הבהרה כשחסר מזהה. הציגו עקבה של בחירת הכלים ותוצאתם באמצעות דמו או לוג מצומצם.</p>
+  <div class="table"><table aria-label="כלי הסוכן">
+    <thead><tr><th scope="col">כלי לדוגמה</th><th scope="col">התנהגות נדרשת</th></tr></thead>
+    <tbody>
+      <tr><td><code>get_deposit(deposit_id)</code></td><td>קורא את ההפקדה ממקור הנתונים העסקי עם הרשאות המשתמש ומחזיר סטטוס וסיבת החלטה כשקיימת.</td></tr>
+      <tr><td><code>search_policies(query)</code></td><td>שולף רק קטעים שהמשתמש רשאי לראות, עם פרטי הגרסה והסעיף.</td></tr>
+    </tbody>
+  </table></div>
+  <p>הסוכן פועל בהרשאת קריאה בלבד. רק בנקאי מורשה יכול להתחיל עיבוד או ניסיון חוזר באמצעות פעולה מפורשת בממשק. הדגימו בקשה לשינוי סטטוס ובקשה לקרוא הפקדה מסניף אחר. בתרחיש המשולב «למה <bdi>D1002</bdi> הועברה לבדיקה?» הפעילו את שני הכלים ובססו את התשובה על סטטוס עדכני ועל הנוהל הרלוונטי.</p>
+</section>
+
+<section id="demo">
+  <h2>הגשה ופגישת המשך</h2>
+  <ul>
+    <li><strong>הגשה ב־GitHub.</strong> העלו את הקוד, קובצי הפרויקט ונוהלי הדמה שכתבתם למאגר GitHub עד לתום 4 השעות ושלחו למראיינים קישור למאגר. אם המאגר פרטי, העניקו למראיינים גישת צפייה. כללו ב־README הוראות הרצה, הנחיות לטעינת נתוני הדמה וזהויות להדגמה.</li>
+    <li><strong>מפתח לשירות AI.</strong> אם נדרש מפתח API או חשבון לשירות AI כדי להריץ את הפתרון, עדכנו את המראיינים מראש וציינו את שם השירות. ב־README פרטו את שמות משתני הסביבה הנדרשים, וכללו קובץ הגדרות לדוגמה עם ערכי דמה בלבד. שמרו את המפתחות מחוץ למאגר.</li>
+    <li><strong>README ותרשים קצר.</strong> הציגו את הזרימה מקליטת הקובץ ועד לממשק ולסוכן. פרטו את הישויות העסקיות, המפתחות והקשרים ביניהן, הפעולות שמשנות נתונים ובדיקות ההרשאה. הסבירו בקצרה כיצד הייתם משלבים את הפתרון בפלטפורמת נתונים ו־AI ארגונית. התייחסו לקליטה, אחסון, עיבוד, ממשק ושליפה, וציינו היכן נשמרות תוצאות העיבוד, כיצד נשמרות הרשאות המשתמש ואיזו הנחה הייתם בודקים ראשונה בסביבת היעד.</li>
+    <li><strong>ראיות.</strong> כללו תוצאות או בדיקות לשורה פגומה, קליטה חוזרת, לחיצה כפולה או replay, הרשאות סניף, מסמך מוגבל, תשובה מצוטטת לפי נוהל פעיל ותשובת סוכן שמשלבת שני כלים. הדגימו גם ניסיון חוזר אחרי כשל שאפשר לשחזר.</li>
+    <li><strong>פגישת המשך.</strong> 15 דקות דמו, 15 דקות על ארכיטקטורה והחלטות, ו־15 דקות על שינוי דרישה ושאלות. בחרו הנחת עבודה אחת שתרצו לאמת עם בנקאי ומדד אחד שיעזור לדעת אם התהליך מצליח אצל המשתמשים.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
