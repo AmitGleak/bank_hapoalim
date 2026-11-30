@@ -61,6 +61,6 @@ describe('apiFetch', () => {
     const err = await failure(apiFetch('/health', { user: 'ops' }))
     expect(err).toBeInstanceOf(ApiError)
     expect(err.status).toBe(0)
-    expect(err.message).toMatch(/Cannot reach the API/)
+    expect(err.message).toBe('אין חיבור לשרת. האם השרת פועל?')
   })
 })

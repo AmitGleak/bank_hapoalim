@@ -5,6 +5,8 @@
 - Kafka is replaced by FakePublisher: routes publish into a list, and `drain()` feeds the
   captured events through the real consumer handlers, in order. This tests the event
   contract and idempotency without a broker.
+- Policy search tests use the real Elasticsearch (index `policies_test`) and the real
+  embedding model. The Anthropic API is never called: agent tests use a stub client.
 """
 
 import asyncio
@@ -25,6 +27,9 @@ TEST_DB = "deposit_ops_test"
 os.environ["DATABASE_URL"] = f"{PG_DSN.replace('postgresql://', 'postgresql+asyncpg://')}/{TEST_DB}"
 os.environ["PROCESSING_DELAY_SECONDS"] = "0"
 os.environ["SIMULATED_FAILURE_IDS"] = "D1009"
+os.environ["POLICY_INDEX"] = "policies_test"  # never touch the demo index
+# Tests must never call the paid API: the agent tests inject a stub client.
+os.environ.pop("ANTHROPIC_API_KEY", None)
 
 
 async def _recreate_test_db() -> None:
@@ -108,3 +113,13 @@ async def upload_sample(client: AsyncClient) -> dict:
     )
     assert resp.status_code == 202, resp.text
     return resp.json()
+
+
+@pytest.fixture(scope="session")
+async def policy_index():
+    """Build the `policies_test` index once per run from the real policy files."""
+    from app.policies.index import get_es, reindex
+
+    await reindex()
+    yield
+    await get_es().indices.delete(index="policies_test", ignore_unavailable=True)

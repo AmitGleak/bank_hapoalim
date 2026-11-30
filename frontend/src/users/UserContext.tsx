@@ -5,9 +5,9 @@ import { apiFetch, type Schemas } from '../api/client'
 
 /** The seeded demo identities (backend/db/init/001_schema.sql). */
 export const DEMO_USERS = [
-  { username: 'ops', label: 'ops — Operations' },
-  { username: 'banker', label: 'banker — NORTH' },
-  { username: 'manager', label: 'manager — SOUTH' },
+  { username: 'ops', label: 'ops — תפעול' },
+  { username: 'banker', label: 'banker — בנקאי, צפון' },
+  { username: 'manager', label: 'manager — מנהל, דרום' },
 ] as const
 
 const STORAGE_KEY = 'deposit-ops.user'

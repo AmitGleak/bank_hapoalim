@@ -20,10 +20,10 @@ async def current_user(
     x_user: Annotated[str | None, Header()] = None,
 ) -> User:
     if not x_user:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing X-User header")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "חסרה זהות משתמש (כותרת X-User)")
     user = await session.scalar(select(User).where(User.username == x_user))
     if user is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Unknown user")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "משתמש לא מוכר")
     return user
 
 
@@ -33,7 +33,7 @@ CurrentUser = Annotated[User, Depends(current_user)]
 def require_roles(*roles: str):
     async def checker(user: CurrentUser) -> User:
         if user.role not in roles:
-            raise HTTPException(status.HTTP_403_FORBIDDEN, f"Requires role: {', '.join(roles)}")
+            raise HTTPException(status.HTTP_403_FORBIDDEN, f"הפעולה דורשת תפקיד: {', '.join(roles)}")
         return user
 
     return Depends(checker)

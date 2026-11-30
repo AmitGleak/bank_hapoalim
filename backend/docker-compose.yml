@@ -57,5 +57,22 @@ services:
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --describe --topic ${KAFKA_TOPIC:-deposits.events}
     restart: "no"
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false" # local demo only: no auth, bound to 127.0.0.1
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' > /dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+
 volumes:
   pgdata:
+  esdata:

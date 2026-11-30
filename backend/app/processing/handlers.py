@@ -19,6 +19,7 @@ from app.processing.models import ProcessingAttempt
 log = logging.getLogger(__name__)
 
 EXPECTED_STATUS = {"PROCESS": "PENDING", "RETRY": "FAILED"}
+KIND_LABELS = {"PROCESS": "עיבוד", "RETRY": "ניסיון חוזר"}
 
 
 async def run_attempt(
@@ -58,7 +59,7 @@ async def run_attempt(
                     attempt_id=attempt_id,
                     from_status=deposit.status,
                     to_status="PROCESSING",
-                    reason=f"{attempt.kind.title()} requested by {actor}",
+                    reason=f"{KIND_LABELS[attempt.kind]} התבקש על ידי {actor}",
                     actor=actor,
                 )
             )

@@ -17,6 +17,11 @@ from app.core.database import SessionFactory
 from app.deposits.models import Deposit, DepositStatusHistory
 from app.imports.models import ImportRowResult
 
+def short_id(batch_id: uuid.UUID) -> str:
+    """First block of the batch UUID, as the UI shows it (full IDs garble right-to-left text)."""
+    return str(batch_id).split("-")[0]
+
+
 # Fields that define "the same deposit" when the same deposit_id appears again.
 COMPARED_FIELDS = ("customer_id", "branch_id", "currency", "amount", "received_date")
 
@@ -58,7 +63,7 @@ async def _record_row_result(session: AsyncSession, d: ImportedDeposit, outcome:
 
 def _differences(existing: Deposit, incoming: ImportedDeposit) -> list[str]:
     return [
-        f"{field}: {getattr(existing, field)} -> {getattr(incoming, field)}"
+        f"{field} במקור {getattr(existing, field)}, בשורה זו {getattr(incoming, field)}"
         for field in COMPARED_FIELDS
         if getattr(existing, field) != getattr(incoming, field)
     ]
@@ -98,7 +103,7 @@ async def store_imported_deposit(session: AsyncSession, d: ImportedDeposit) -> s
                 batch_id=d.batch_id,
                 from_status=None,
                 to_status="PENDING",
-                reason=f"Imported from batch {d.batch_id} row {d.row_number}",
+                reason=f"נקלטה מאצווה {short_id(d.batch_id)}, שורה {d.row_number}",
                 actor=d.uploaded_by,
             )
         )
@@ -107,13 +112,13 @@ async def store_imported_deposit(session: AsyncSession, d: ImportedDeposit) -> s
 
     # 3. deposit_id already exists: the original record is kept either way.
     existing = await session.scalar(select(Deposit).where(Deposit.deposit_id == d.deposit_id))
-    origin = f"batch {existing.batch_id} row {existing.source_row}"
+    origin = f"אצווה {short_id(existing.batch_id)}, שורה {existing.source_row}"
     diffs = _differences(existing, d)
     if not diffs:
-        await _record_row_result(session, d, "DUPLICATE", f"Identical to deposit already imported ({origin})")
+        await _record_row_result(session, d, "DUPLICATE", f"זהה להפקדה שכבר נקלטה ({origin})")
         return "DUPLICATE"
     await _record_row_result(
-        session, d, "CONFLICT", f"deposit_id already imported ({origin}) with different values: {'; '.join(diffs)}"
+        session, d, "CONFLICT", f"מזהה ההפקדה כבר נקלט ({origin}) עם ערכים שונים: {'; '.join(diffs)}"
     )
     return "CONFLICT"
 

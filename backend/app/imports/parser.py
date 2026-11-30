@@ -50,10 +50,10 @@ class ParseResult:
 
 def _text(value: object, field: str, errors: list[str]) -> str | None:
     if value is None or (isinstance(value, str) and not value.strip()):
-        errors.append(f"{field} is required")
+        errors.append(f"השדה {field} חסר")
         return None
     if not isinstance(value, str):
-        errors.append(f"{field} must be text")
+        errors.append(f"השדה {field} חייב להכיל טקסט")
         return None
     return value.strip()
 
@@ -61,39 +61,39 @@ def _text(value: object, field: str, errors: list[str]) -> str | None:
 def _enum(value: object, field: str, allowed: set[str], errors: list[str]) -> str | None:
     text = _text(value, field, errors)
     if text is not None and text not in allowed:
-        errors.append(f"{field} must be one of {sorted(allowed)}, got {text!r}")
+        errors.append(f"ערך לא חוקי בשדה {field}: {text} (מותר: {', '.join(sorted(allowed))})")
         return None
     return text
 
 
 def _amount(value: object, errors: list[str]) -> Decimal | None:
     if value is None or (isinstance(value, str) and not value.strip()):
-        errors.append("amount is required")
+        errors.append("השדה amount חסר")
         return None
     if isinstance(value, bool):
-        errors.append("amount must be a number")
+        errors.append("הסכום חייב להיות מספר")
         return None
     try:
         # str() first: Excel stores 49999.99 as a binary float; repr gives the intended digits
         amount = Decimal(str(value).strip())
     except InvalidOperation:
-        errors.append(f"amount must be a number, got {value!r}")
+        errors.append(f"הסכום חייב להיות מספר (התקבל: {value})")
         return None
     if not amount.is_finite():
-        errors.append("amount must be a finite number")
+        errors.append("הסכום חייב להיות מספר סופי")
         return None
     if amount <= 0:
-        errors.append(f"amount must be positive, got {amount}")
+        errors.append(f"הסכום חייב להיות חיובי (התקבל {amount})")
         return None
     if amount != amount.quantize(CENT):
-        errors.append(f"amount must have at most 2 decimal places, got {amount}")
+        errors.append(f"לסכום יכולות להיות לכל היותר 2 ספרות אחרי הנקודה (התקבל {amount})")
         return None
     return amount.quantize(CENT)
 
 
 def _received_date(value: object, errors: list[str]) -> date | None:
     if value is None or (isinstance(value, str) and not value.strip()):
-        errors.append("received_date is required")
+        errors.append("השדה received_date חסר")
         return None
     if isinstance(value, datetime):
         return value.date()
@@ -106,7 +106,7 @@ def _received_date(value: object, errors: list[str]) -> date | None:
             converted = None
         if isinstance(converted, datetime):
             return converted.date()
-    errors.append(f"received_date must be a valid Excel date, got {value!r}")
+    errors.append(f"תאריך הקבלה אינו תאריך Excel תקין (התקבל: {value})")
     return None
 
 
@@ -127,18 +127,18 @@ def parse_workbook(content: bytes) -> ParseResult:
     try:
         wb = openpyxl.load_workbook(BytesIO(content), read_only=True, data_only=True)
     except Exception as exc:  # openpyxl raises several unrelated types for bad files
-        raise WorkbookError(f"Not a readable .xlsx file: {exc}") from exc
+        raise WorkbookError(f"הקובץ אינו קובץ Excel תקין (.xlsx): {exc}") from exc
     try:
         if SHEET_NAME not in wb.sheetnames:
-            raise WorkbookError(f"Sheet {SHEET_NAME!r} not found (found {wb.sheetnames})")
+            raise WorkbookError(f"הגיליון '{SHEET_NAME}' לא נמצא בקובץ (נמצאו: {', '.join(wb.sheetnames)})")
         rows = wb[SHEET_NAME].iter_rows(values_only=True)
         header = next(rows, None)
         if header is None:
-            raise WorkbookError("Sheet is empty")
+            raise WorkbookError("הגיליון ריק")
         columns = [str(h).strip() if h is not None else "" for h in header]
         missing = [c for c in REQUIRED_COLUMNS if c not in columns]
         if missing:
-            raise WorkbookError(f"Missing columns: {missing}")
+            raise WorkbookError(f"עמודות חסרות: {', '.join(missing)}")
         index = {name: columns.index(name) for name in REQUIRED_COLUMNS}
 
         valid: list[ValidRow] = []

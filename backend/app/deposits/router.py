@@ -30,12 +30,12 @@ async def list_deposits(
 async def get_deposit(deposit_id: str, session: SessionDep, user: CurrentUser) -> DepositDetail:
     deposit = await service.get_scoped_deposit(session, deposit_id, user)
     if deposit is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Deposit not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "ההפקדה לא נמצאה")
     return await service.get_deposit_detail(session, deposit, user)
 
 
 @router.get("/{deposit_id}/history", response_model=list[HistoryOut])
 async def get_history(deposit_id: str, session: SessionDep, user: CurrentUser) -> list[HistoryOut]:
     if await service.get_scoped_deposit(session, deposit_id, user) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Deposit not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "ההפקדה לא נמצאה")
     return await service.get_history(session, deposit_id)

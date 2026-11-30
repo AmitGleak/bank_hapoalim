@@ -36,8 +36,8 @@ describe('checkUploadFile', () => {
   })
 
   it('rejects other types, empty and oversized files', () => {
-    expect(checkUploadFile(file('deposits.csv', 100))).toMatch(/\.xlsx/)
-    expect(checkUploadFile(file('deposits.xlsx', 0))).toMatch(/empty/)
-    expect(checkUploadFile(file('deposits.xlsx', 5 * 1024 * 1024 + 1))).toMatch(/5 MB/)
+    expect(checkUploadFile(file('deposits.csv', 100))).toMatch(/xlsx/)
+    expect(checkUploadFile(file('deposits.xlsx', 0))).toBe('הקובץ ריק.')
+    expect(checkUploadFile(file('deposits.xlsx', 5 * 1024 * 1024 + 1))).toMatch(/5MB/)
   })
 })

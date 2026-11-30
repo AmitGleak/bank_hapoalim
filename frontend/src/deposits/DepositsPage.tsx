@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { DEPOSIT_STATUSES, StatusBadge, statusMeta } from '../components/badges'
 import { EmptyState, ErrorAlert, Loading } from '../components/Feedback'
 import { StatTile } from '../components/StatTile'
+import { BRANCH_LABELS, branchLabel, t } from '../i18n/he'
 import { formatDate, formatMoney } from '../lib/format'
 import { useDebounced, useWatchWindow } from '../lib/hooks'
 import { canProcess, useMe } from '../users/UserContext'
@@ -18,6 +19,7 @@ export function DepositsPage() {
   const [search, setSearch] = useState('')
   const q = useDebounced(search)
   const [watching, watch] = useWatchWindow()
+  const tx = t.deposits
 
   const mayProcess = canProcess(me.data?.role)
   const list = useDeposits({ status, q }, watching)
@@ -37,8 +39,8 @@ export function DepositsPage() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>Deposits</h1>
-          <p>{scope === 'ALL' ? 'All branches' : `${scope} branch`} · read-only view of every deposit in your scope</p>
+          <h1>{tx.title}</h1>
+          <p>{tx.subtitle(branchLabel(scope === 'ALL' ? null : scope))}</p>
         </div>
       </div>
 
@@ -63,9 +65,9 @@ export function DepositsPage() {
 
       <section className="card">
         <div className="card-head">
-          <div className="row" role="group" aria-label="Filter by status">
+          <div className="row" role="group" aria-label={tx.filterByStatus}>
             <button type="button" className="chip" aria-pressed={!status} onClick={() => setStatus(undefined)}>
-              All
+              {tx.all}
             </button>
             {DEPOSIT_STATUSES.map((s) => (
               <button
@@ -82,8 +84,8 @@ export function DepositsPage() {
           <input
             className="input"
             type="search"
-            placeholder="Search deposit ID"
-            aria-label="Search deposit ID"
+            placeholder={tx.search}
+            aria-label={tx.search}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -94,21 +96,19 @@ export function DepositsPage() {
         ) : list.isError ? (
           <ErrorAlert error={list.error} />
         ) : data!.items.length === 0 ? (
-          <EmptyState>
-            {status || q ? 'No deposits match these filters.' : 'No deposits yet. Operations imports them on the Imports screen.'}
-          </EmptyState>
+          <EmptyState>{status || q ? tx.noMatch : tx.noneYet}</EmptyState>
         ) : (
           <div className="table-wrap">
             <table className="data">
               <thead>
                 <tr>
-                  <th>Deposit</th>
-                  <th>Customer</th>
-                  <th>Branch</th>
-                  <th className="num">Amount</th>
-                  <th>Received</th>
-                  <th>Status</th>
-                  <th>Decision</th>
+                  <th>{tx.cols.deposit}</th>
+                  <th>{tx.cols.customer}</th>
+                  <th>{tx.cols.branch}</th>
+                  <th className="num">{tx.cols.amount}</th>
+                  <th>{tx.cols.received}</th>
+                  <th>{tx.cols.status}</th>
+                  <th>{tx.cols.decision}</th>
                 </tr>
               </thead>
               <tbody>
@@ -119,11 +119,17 @@ export function DepositsPage() {
                     onClick={() => navigate(`/deposits/${encodeURIComponent(d.deposit_id)}`)}
                   >
                     <td className="mono">
-                      <strong>{d.deposit_id}</strong>
+                      <strong>
+                        <bdi>{d.deposit_id}</bdi>
+                      </strong>
                     </td>
-                    <td className="mono">{d.customer_id}</td>
-                    <td>{d.branch_id}</td>
-                    <td className="num mono">{formatMoney(d.amount, d.currency)}</td>
+                    <td className="mono">
+                      <bdi>{d.customer_id}</bdi>
+                    </td>
+                    <td>{BRANCH_LABELS[d.branch_id] ?? d.branch_id}</td>
+                    <td className="num mono">
+                      <bdi>{formatMoney(d.amount, d.currency)}</bdi>
+                    </td>
                     <td className="mono">{formatDate(d.received_date)}</td>
                     <td>
                       <StatusBadge status={d.status} />
@@ -133,11 +139,7 @@ export function DepositsPage() {
                 ))}
               </tbody>
             </table>
-            {data!.total > data!.items.length && (
-              <p className="faint">
-                Showing {data!.items.length} of {data!.total}. Narrow the search to see more.
-              </p>
-            )}
+            {data!.total > data!.items.length && <p className="faint">{tx.showing(data!.items.length, data!.total)}</p>}
           </div>
         )}
       </section>

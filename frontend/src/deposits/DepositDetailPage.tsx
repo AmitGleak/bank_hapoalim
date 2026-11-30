@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { StatusBadge } from '../components/badges'
 import { EmptyState, ErrorAlert, Loading } from '../components/Feedback'
 import { useToast } from '../components/Toasts'
+import { ATTEMPT_KIND_LABELS, ATTEMPT_STATE_LABELS, BRANCH_LABELS, t } from '../i18n/he'
 import { formatDate, formatDateTime, formatMoney, shortId } from '../lib/format'
 import { canProcess, useMe } from '../users/UserContext'
 import { isInFlight, useDeposit, useHistory, useRetry } from './api'
@@ -16,13 +17,14 @@ export function DepositDetailPage() {
   const history = useHistory(depositId, live, deposit.isSuccess)
   const retry = useRetry()
   const toast = useToast()
+  const tx = t.depositDetail
 
   if (deposit.isPending) return <Loading />
   if (deposit.isError) {
     return (
       <div className="page">
-        <Link to="/deposits" className="breadcrumb">← Deposits</Link>
-        <ErrorAlert error={deposit.error} notFound="Deposit not found, or it belongs to another branch." />
+        <Link to="/deposits" className="breadcrumb">{tx.back}</Link>
+        <ErrorAlert error={deposit.error} notFound={tx.notFound} />
       </div>
     )
   }
@@ -31,64 +33,73 @@ export function DepositDetailPage() {
 
   function onRetry() {
     retry.mutate(d.deposit_id, {
-      onSuccess: () => toast.success(`Retry of ${d.deposit_id} queued.`),
-      onError: (err) => toast.error(`Retry failed: ${err.message}`),
+      onSuccess: () => toast.success(tx.retryQueued(d.deposit_id)),
+      onError: (err) => toast.error(tx.retryFailed(err.message)),
     })
   }
 
   return (
     <div className="page">
-      <Link to="/deposits" className="breadcrumb">← Deposits</Link>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <Link to="/deposits" className="breadcrumb">{tx.back}</Link>
+        <Link to={`/assistant?deposit=${encodeURIComponent(d.deposit_id)}`} className="btn btn-secondary btn-sm">
+          {tx.askAssistant}
+        </Link>
+      </div>
 
       <section className="card detail-hero">
         <div>
-          <div className="faint">Deposit</div>
-          <h1 className="mono">{d.deposit_id}</h1>
+          <div className="faint">{tx.deposit}</div>
+          <h1 className="mono">
+            <bdi>{d.deposit_id}</bdi>
+          </h1>
           <div className="row" style={{ marginTop: 8 }}>
             <StatusBadge status={d.status} />
-            {live && <span className="faint">updating…</span>}
+            {live && <span className="faint">{tx.updating}</span>}
           </div>
         </div>
         <div className="detail-amount">
-          <div className="faint">Amount</div>
-          <div className="mono">{formatMoney(d.amount, d.currency)}</div>
+          <div className="faint">{tx.amount}</div>
+          <div className="mono">
+            <bdi>{formatMoney(d.amount, d.currency)}</bdi>
+          </div>
         </div>
       </section>
 
       <div className="detail-grid">
         <section className="card">
-          <h2>Details</h2>
+          <h2>{tx.details}</h2>
           <dl className="fields">
-            <dt>Customer</dt>
-            <dd className="mono">{d.customer_id}</dd>
-            <dt>Branch</dt>
-            <dd>{d.branch_id}</dd>
-            <dt>Currency</dt>
-            <dd>{d.currency}</dd>
-            <dt>Received</dt>
-            <dd>{formatDate(d.received_date)}</dd>
-            <dt>Imported</dt>
-            <dd>
-              batch <span className="mono">{shortId(d.batch_id)}</span>, row {d.source_row}
+            <dt>{tx.fields.customer}</dt>
+            <dd className="mono">
+              <bdi>{d.customer_id}</bdi>
             </dd>
-            <dt>Last update</dt>
+            <dt>{tx.fields.branch}</dt>
+            <dd>{BRANCH_LABELS[d.branch_id] ?? d.branch_id}</dd>
+            <dt>{tx.fields.currency}</dt>
+            <dd>{d.currency}</dd>
+            <dt>{tx.fields.received}</dt>
+            <dd>{formatDate(d.received_date)}</dd>
+            <dt>{tx.fields.imported}</dt>
+            <dd>{tx.importedFrom(shortId(d.batch_id), d.source_row)}</dd>
+            <dt>{tx.fields.lastUpdate}</dt>
             <dd>{formatDateTime(d.updated_at)}</dd>
           </dl>
         </section>
 
         <section className="card">
-          <h2>Decision</h2>
+          <h2>{tx.decision}</h2>
           {d.decision_reason ? (
             <div className="decision">
               <p>{d.decision_reason}</p>
-              {d.policy_ref && <span className="badge badge-outline">{d.policy_ref}</span>}
+              {d.policy_ref && (
+                <span className="badge badge-outline">
+                  <bdi>{d.policy_ref}</bdi>
+                </span>
+              )}
             </div>
           ) : (
-            <p className="muted">
-              {d.status === 'PENDING'
-                ? 'Not processed yet. A banker of this branch starts processing from the Deposits screen.'
-                : 'No decision yet.'}
-            </p>
+            <p className="muted">{d.status === 'PENDING' ? tx.notProcessed : tx.noDecision}</p>
           )}
           {d.status === 'FAILED' && (
             <div className="retry-box">
@@ -96,16 +107,16 @@ export function DepositDetailPage() {
                 <button type="button" className="btn btn-primary" disabled={retry.isPending} onClick={onRetry}>
                   {retry.isPending ? (
                     <>
-                      <span className="spinner" aria-hidden /> Queuing retry…
+                      <span className="spinner" aria-hidden /> {tx.retrying}
                     </>
                   ) : (
-                    'Retry processing'
+                    tx.retry
                   )}
                 </button>
               ) : !canProcess(me.data?.role) ? (
-                <p className="faint">Only a banker or manager of this branch can retry.</p>
+                <p className="faint">{tx.onlyBankers}</p>
               ) : (
-                <p className="faint">A retry is already in progress.</p>
+                <p className="faint">{tx.retryInFlight}</p>
               )}
             </div>
           )}
@@ -114,7 +125,7 @@ export function DepositDetailPage() {
 
       <section className="card">
         <div className="card-head">
-          <h2>Status history</h2>
+          <h2>{tx.history}</h2>
         </div>
         {history.isPending ? (
           <Loading />
@@ -127,28 +138,28 @@ export function DepositDetailPage() {
 
       <section className="card">
         <div className="card-head">
-          <h2>Processing attempts</h2>
+          <h2>{tx.attempts}</h2>
         </div>
         {d.attempts.length === 0 ? (
-          <EmptyState>No processing attempts yet.</EmptyState>
+          <EmptyState>{tx.noAttempts}</EmptyState>
         ) : (
           <div className="table-wrap">
             <table className="data">
               <thead>
                 <tr>
-                  <th>Kind</th>
-                  <th>State</th>
-                  <th>Result</th>
-                  <th>Requested by</th>
-                  <th>Requested</th>
-                  <th>Finished</th>
+                  <th>{tx.cols.kind}</th>
+                  <th>{tx.cols.state}</th>
+                  <th>{tx.cols.result}</th>
+                  <th>{tx.cols.requestedBy}</th>
+                  <th>{tx.cols.requested}</th>
+                  <th>{tx.cols.finished}</th>
                 </tr>
               </thead>
               <tbody>
                 {d.attempts.map((a) => (
                   <tr key={a.attempt_id}>
-                    <td>{a.kind === 'RETRY' ? 'Retry' : 'Process'}</td>
-                    <td>{a.status.charAt(0) + a.status.slice(1).toLowerCase()}</td>
+                    <td>{ATTEMPT_KIND_LABELS[a.kind] ?? a.kind}</td>
+                    <td>{ATTEMPT_STATE_LABELS[a.status] ?? a.status}</td>
                     <td>{a.result ? <StatusBadge status={a.result} live={false} /> : <span className="faint">—</span>}</td>
                     <td>{a.requested_by}</td>
                     <td className="mono">{formatDateTime(a.requested_at)}</td>

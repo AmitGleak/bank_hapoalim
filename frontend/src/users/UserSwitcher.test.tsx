@@ -31,18 +31,18 @@ function setup() {
 describe('UserSwitcher', () => {
   it('shows the role and branch resolved by the server', async () => {
     setup()
-    expect(await screen.findByText('ops · all branches')).toBeInTheDocument()
+    expect(await screen.findByText('תפעול · כל הסניפים')).toBeInTheDocument()
   })
 
   it('clears cached data and remembers the identity when switching', async () => {
     const queryClient = setup()
-    await screen.findByText('ops · all branches')
+    await screen.findByText('תפעול · כל הסניפים')
     queryClient.setQueryData(['ops', 'deposits', 'list', {}], { items: ['secret'] })
 
-    await userEvent.selectOptions(screen.getByLabelText('Signed in as'), 'banker')
+    await userEvent.selectOptions(screen.getByLabelText('מחובר כ'), 'banker')
 
     expect(queryClient.getQueryData(['ops', 'deposits', 'list', {}])).toBeUndefined()
     expect(localStorage.getItem('deposit-ops.user')).toBe('banker')
-    await waitFor(() => expect(screen.getByText('banker · NORTH')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('בנקאי · סניף צפון')).toBeInTheDocument())
   })
 })

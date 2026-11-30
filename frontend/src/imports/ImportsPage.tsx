@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router'
 
 import { EmptyState, ErrorAlert, Loading } from '../components/Feedback'
+import { t } from '../i18n/he'
 import { formatDateTime, shortId } from '../lib/format'
 import { useMe } from '../users/UserContext'
 import { useImports } from './api'
@@ -11,6 +12,7 @@ export function ImportsPage() {
   const isOps = me.data?.role === 'ops'
   const imports = useImports(isOps)
   const navigate = useNavigate()
+  const cols = t.imports.cols
 
   if (me.isPending) return <Loading />
   if (me.isError) return <div className="page"><ErrorAlert error={me.error} /></div>
@@ -19,40 +21,41 @@ export function ImportsPage() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>Imports</h1>
-          <p>Load deposit files and review how each row was handled.</p>
+          <h1>{t.imports.title}</h1>
+          <p>{t.imports.subtitle}</p>
         </div>
       </div>
 
       {!isOps ? (
         <div className="alert alert-info">
-          Only operations users can import files and view import batches. Switch to <strong>ops</strong> in the
-          header, or go to <Link to="/deposits">Deposits</Link> to process your branch's pending deposits.
+          {t.imports.opsOnly}
+          <Link to="/deposits">{t.nav.deposits}</Link>
+          {t.imports.opsOnlySuffix}
         </div>
       ) : (
         <>
           <UploadCard />
           <section className="card">
             <div className="card-head">
-              <h2>Import batches</h2>
+              <h2>{t.imports.batchesTitle}</h2>
             </div>
             {imports.isPending ? (
               <Loading />
             ) : imports.isError ? (
               <ErrorAlert error={imports.error} />
             ) : imports.data.length === 0 ? (
-              <EmptyState>No files imported yet.</EmptyState>
+              <EmptyState>{t.imports.noBatches}</EmptyState>
             ) : (
               <div className="table-wrap">
                 <table className="data">
                   <thead>
                     <tr>
-                      <th>Uploaded</th>
-                      <th>File</th>
-                      <th>By</th>
-                      <th className="num">Rows</th>
-                      <th className="num">Invalid</th>
-                      <th>Batch</th>
+                      <th>{cols.uploaded}</th>
+                      <th>{cols.file}</th>
+                      <th>{cols.by}</th>
+                      <th className="num">{cols.rows}</th>
+                      <th className="num">{cols.invalid}</th>
+                      <th>{cols.batch}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -61,13 +64,15 @@ export function ImportsPage() {
                         <td className="mono">{formatDateTime(b.created_at)}</td>
                         <td>
                           <Link to={`/imports/${b.batch_id}`} onClick={(e) => e.stopPropagation()}>
-                            {b.filename}
+                            <bdi>{b.filename}</bdi>
                           </Link>
                         </td>
                         <td>{b.uploaded_by}</td>
                         <td className="num mono">{b.total_rows}</td>
                         <td className="num mono">{b.invalid}</td>
-                        <td className="mono faint">{shortId(b.batch_id)}</td>
+                        <td className="mono faint">
+                          <bdi>{shortId(b.batch_id)}</bdi>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

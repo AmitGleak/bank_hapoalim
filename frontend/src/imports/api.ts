@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch, type Schemas } from '../api/client'
+import { t } from '../i18n/he'
 import { useUser } from '../users/UserContext'
 
 export type ImportBatchItem = Schemas['ImportBatchItem']
@@ -46,8 +47,8 @@ export function useUpload() {
 
 /** Client-side pre-check; the server validates again. Returns an error message or null. */
 export function checkUploadFile(file: File): string | null {
-  if (!file.name.toLowerCase().endsWith('.xlsx')) return 'Please choose an Excel .xlsx file.'
-  if (file.size > MAX_UPLOAD_BYTES) return 'The file is larger than 5 MB.'
-  if (file.size === 0) return 'The file is empty.'
+  if (!file.name.toLowerCase().endsWith('.xlsx')) return t.imports.badType
+  if (file.size > MAX_UPLOAD_BYTES) return t.imports.tooLarge
+  if (file.size === 0) return t.imports.empty
   return null
 }

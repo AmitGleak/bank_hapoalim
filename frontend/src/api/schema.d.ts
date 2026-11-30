@@ -130,6 +130,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Policies
+         * @description Policy documents the caller's role may read (all versions).
+         */
+        get: operations["list_policies_policies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/policies/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description Raw retrieval, exactly what the agent's search_policies tool receives.
+         */
+        get: operations["search_policies_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description Ask the read-only banker assistant. Tools run with the caller's permissions.
+         */
+        post: operations["ask_assistant_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/me": {
         parameters: {
             query?: never;
@@ -168,6 +228,36 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AskRequest */
+        AskRequest: {
+            /** Question */
+            question: string;
+            /** Deposit Id */
+            deposit_id?: string | null;
+            /** History */
+            history?: components["schemas"]["ChatTurnIn"][];
+        };
+        /** AskResponse */
+        AskResponse: {
+            /** Answer */
+            answer: string;
+            /** Citations */
+            citations: components["schemas"]["CitationOut"][];
+            /** Dropped Citations */
+            dropped_citations: string[];
+            /** Trace */
+            trace: components["schemas"]["TraceEntryOut"][];
+            /** Model */
+            model: string;
+            /** Stop Reason */
+            stop_reason: string | null;
+            /** Iterations */
+            iterations: number;
+            /** Usage */
+            usage: {
+                [key: string]: number;
+            };
+        };
         /** AttemptOut */
         AttemptOut: {
             /**
@@ -195,6 +285,33 @@ export interface components {
         Body_import_deposits_imports_post: {
             /** File */
             file: string;
+        };
+        /** ChatTurnIn */
+        ChatTurnIn: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Content */
+            content: string;
+        };
+        /** CitationOut */
+        CitationOut: {
+            /** Label */
+            label: string;
+            /** Doc Id */
+            doc_id: string;
+            /** Version */
+            version: number;
+            /** Section */
+            section: number;
+            /** Title */
+            title: string;
+            /** Section Title */
+            section_title: string;
+            /** Status */
+            status: string;
         };
         /** DepositDetail */
         DepositDetail: {
@@ -390,6 +507,74 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["RowResultOut"][];
         };
+        /** PolicyDocOut */
+        PolicyDocOut: {
+            /** Doc Id */
+            doc_id: string;
+            /** Version */
+            version: number;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Sections */
+            sections: string[];
+        };
+        /**
+         * PolicyHit
+         * @description One retrieved chunk, with everything needed to cite it.
+         */
+        PolicyHit: {
+            /** Chunk Id */
+            chunk_id: string;
+            /** Doc Id */
+            doc_id: string;
+            /** Version */
+            version: number;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: string;
+            /** Sections */
+            sections: number[];
+            /** Section Titles */
+            section_titles: string[];
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Superseded By */
+            superseded_by: string | null;
+            /** Text */
+            text: string;
+            /** Score */
+            score: number;
+        };
+        /** PolicySearchResult */
+        PolicySearchResult: {
+            /** Query */
+            query: string;
+            /** Role */
+            role: string;
+            /** Include Archived */
+            include_archived: boolean;
+            /** Hits */
+            hits: components["schemas"]["PolicyHit"][];
+        };
         /** ProcessQueued */
         ProcessQueued: {
             /**
@@ -427,6 +612,21 @@ export interface components {
             outcome: "ACCEPTED" | "DUPLICATE" | "CONFLICT" | "INVALID";
             /** Reason */
             reason: string | null;
+        };
+        /** TraceEntryOut */
+        TraceEntryOut: {
+            /** Tool */
+            tool: string;
+            /** Input */
+            input: {
+                [key: string]: unknown;
+            };
+            /** Ok */
+            ok: boolean;
+            /** Summary */
+            summary: string;
+            /** Duration Ms */
+            duration_ms: number;
         };
         /** UserOut */
         UserOut: {
@@ -715,6 +915,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_policies_policies_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyDocOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_policies_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                include_archived?: boolean;
+            };
+            header?: {
+                "x-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicySearchResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_assistant_ask_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
                 };
             };
             /** @description Validation Error */

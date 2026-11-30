@@ -1,3 +1,4 @@
+import { ROLE_LABELS, branchLabel, t } from '../i18n/he'
 import { DEMO_USERS, useMe, useUser } from './UserContext'
 
 export function UserSwitcher() {
@@ -7,13 +8,12 @@ export function UserSwitcher() {
   return (
     <div className="user-switcher">
       {me.data && (
-        <span className="badge badge-outline" title="Role and branch as resolved by the server">
-          {me.data.role}
-          {me.data.branch_id ? ` · ${me.data.branch_id}` : ' · all branches'}
+        <span className="badge badge-outline" title={t.serverIdentity}>
+          {ROLE_LABELS[me.data.role] ?? me.data.role} · {branchLabel(me.data.branch_id)}
         </span>
       )}
       <label className="sr-only" htmlFor="user-select">
-        Signed in as
+        {t.signedInAs}
       </label>
       <select id="user-select" className="select" value={user} onChange={(e) => setUser(e.target.value)}>
         {DEMO_USERS.map((u) => (

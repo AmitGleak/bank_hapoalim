@@ -5,17 +5,17 @@ import { OutcomeBadge, StatusBadge, outcomeMeta, statusMeta } from './badges'
 
 describe('status badges', () => {
   it.each([
-    ['PENDING', 'Pending', 'neutral'],
-    ['PROCESSING', 'Processing', 'info'],
-    ['COMPLETED', 'Completed', 'success'],
-    ['REVIEW_REQUIRED', 'Review required', 'warning'],
-    ['FAILED', 'Failed', 'danger'],
+    ['PENDING', 'ממתין', 'neutral'],
+    ['PROCESSING', 'בעיבוד', 'info'],
+    ['COMPLETED', 'הושלם', 'success'],
+    ['REVIEW_REQUIRED', 'נדרשת בדיקה', 'warning'],
+    ['FAILED', 'נכשל', 'danger'],
   ])('%s -> %s (%s)', (status, label, tone) => {
     expect(statusMeta(status)).toEqual({ label, tone })
   })
 
   it('maps import row outcomes', () => {
-    expect(outcomeMeta('CONFLICT').tone).toBe('warning')
+    expect(outcomeMeta('CONFLICT')).toEqual({ label: 'התנגשות', tone: 'warning' })
     expect(outcomeMeta('INVALID').tone).toBe('danger')
   })
 
@@ -23,16 +23,17 @@ describe('status badges', () => {
     expect(statusMeta('SOMETHING')).toEqual({ label: 'SOMETHING', tone: 'neutral' })
   })
 
-  it('renders a spinner only while processing', () => {
+  it('renders a spinner only for a live processing status', () => {
     const { container, rerender } = render(<StatusBadge status="PROCESSING" />)
     expect(container.querySelector('.spinner')).not.toBeNull()
-    rerender(<StatusBadge status="COMPLETED" />)
+    rerender(<StatusBadge status="PROCESSING" live={false} />)
     expect(container.querySelector('.spinner')).toBeNull()
-    expect(screen.getByText('Completed')).toHaveClass('badge-success')
+    rerender(<StatusBadge status="COMPLETED" />)
+    expect(screen.getByText('הושלם')).toHaveClass('badge-success')
   })
 
   it('renders outcome badges', () => {
     render(<OutcomeBadge outcome="DUPLICATE" />)
-    expect(screen.getByText('Duplicate')).toHaveClass('badge-neutral')
+    expect(screen.getByText('כפילות')).toHaveClass('badge-neutral')
   })
 })

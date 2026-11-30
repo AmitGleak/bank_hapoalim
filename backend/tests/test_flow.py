@@ -65,8 +65,8 @@ async def test_import_summary_with_row_reasons(client, publisher, drain):
     assert summary["complete"]
     rows = {r["row_number"]: r for r in summary["rows"]}
     assert rows[8]["outcome"] == "DUPLICATE"
-    assert rows[9]["outcome"] == "CONFLICT" and "amount: 1200.00 -> 1250.00" in rows[9]["reason"]
-    assert rows[6]["outcome"] == "INVALID" and "positive" in rows[6]["reason"]
+    assert rows[9]["outcome"] == "CONFLICT" and "amount במקור 1200.00, בשורה זו 1250.00" in rows[9]["reason"]
+    assert rows[6]["outcome"] == "INVALID" and "חיובי" in rows[6]["reason"]
 
 
 async def test_batch_list(client, drain):

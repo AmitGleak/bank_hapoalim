@@ -5,12 +5,17 @@ description = "Deposit operations backend (FastAPI + Kafka + Postgres)"
 requires-python = ">=3.12"
 dependencies = [
     "aiokafka>=0.15.0",
+    "anthropic>=2.14.0",
     "asyncpg>=0.32.0",
+    "elasticsearch[async]>=9.5,<10",
     "fastapi>=0.165.0",
     "openpyxl>=3.1.5",
     "pydantic-settings>=2.16.3",
     "python-multipart>=0.0.34",
+    "pyyaml>=6.0.4",
+    "sentence-transformers>=6.3.0",
     "sqlalchemy[asyncio]>=2.1.9",
+    "torch==2.15.0",
     "uvicorn[standard]>=0.55.0",
 ]
 
@@ -30,3 +35,13 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
+
+# PyTorch with CUDA 13.2 (torch 2.15.0 Windows/Linux wheels are published as +cu132).
+# Falls back to CPU at runtime when no NVIDIA GPU is present.
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu132" }

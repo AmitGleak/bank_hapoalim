@@ -1,4 +1,5 @@
 import { StatusBadge, TONE_ACCENT, statusMeta } from '../components/badges'
+import { t } from '../i18n/he'
 import { formatDateTime } from '../lib/format'
 import type { HistoryEntry } from './api'
 
@@ -11,10 +12,10 @@ export function StatusTimeline({ entries }: { entries: HistoryEntry[] }) {
             <span className="row">
               {h.from_status ? (
                 <>
-                  <StatusBadge status={h.from_status} live={false} /> <span className="faint">→</span>
+                  <StatusBadge status={h.from_status} live={false} /> <span className="faint">←</span>
                 </>
               ) : (
-                <span className="faint">Created as</span>
+                <span className="faint">{t.depositDetail.createdAs}</span>
               )}
               <StatusBadge status={h.to_status} live={false} />
             </span>
@@ -22,7 +23,10 @@ export function StatusTimeline({ entries }: { entries: HistoryEntry[] }) {
           </div>
           <div className="timeline-body">
             {h.reason && <span>{h.reason}</span>}
-            <span className="faint"> · by {h.actor}</span>
+            <span className="faint">
+              {' · '}
+              {t.depositDetail.by} {h.actor}
+            </span>
           </div>
         </li>
       ))}

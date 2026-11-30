@@ -1,3 +1,4 @@
+import { t } from '../i18n/he'
 import type { components } from './schema'
 
 /** Response/request models generated from the backend's OpenAPI document (`npm run gen:api`). */
@@ -32,7 +33,7 @@ function errorMessage(status: number, payload: unknown): string {
       .map((d: { msg?: string; loc?: unknown[] }) => [d.loc?.slice(1).join('.'), d.msg].filter(Boolean).join(': '))
       .join('; ')
   }
-  return `Request failed (${status})`
+  return t.requestFailed(status)
 }
 
 export async function apiFetch<T>(path: string, { user, method = 'GET', body, signal }: FetchOptions): Promise<T> {
@@ -50,7 +51,7 @@ export async function apiFetch<T>(path: string, { user, method = 'GET', body, si
     response = await fetch(`${API_BASE}${path}`, { method, headers, body: payload, signal })
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err
-    throw new ApiError(0, 'Cannot reach the API. Is the backend running?')
+    throw new ApiError(0, t.unreachable)
   }
 
   const text = await response.text()

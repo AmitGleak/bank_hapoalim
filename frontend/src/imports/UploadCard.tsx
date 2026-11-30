@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { useToast } from '../components/Toasts'
-import { plural } from '../lib/format'
+import { t } from '../i18n/he'
 import { checkUploadFile, useUpload } from './api'
 
 export function UploadCard() {
@@ -21,9 +21,7 @@ export function UploadCard() {
     if (problem) return
     upload.mutate(file, {
       onSuccess: (res) => {
-        toast.success(
-          `${file.name}: ${plural(res.published, 'row')} sent for processing, ${plural(res.invalid, 'invalid row')}.`,
-        )
+        toast.success(t.imports.uploaded(file.name, res.published, res.invalid))
         navigate(`/imports/${res.batch_id}`)
       },
     })
@@ -34,8 +32,8 @@ export function UploadCard() {
   return (
     <section className="card">
       <div className="card-head">
-        <h2>Upload deposits</h2>
-        <span className="faint">Excel .xlsx with a "Deposits" sheet · max 5 MB</span>
+        <h2>{t.imports.uploadTitle}</h2>
+        <span className="faint">{t.imports.uploadHint}</span>
       </div>
       <div
         className={`dropzone${dragOver ? ' over' : ''}`}
@@ -51,7 +49,7 @@ export function UploadCard() {
         }}
       >
         <p>
-          <strong>Drag a file here</strong> or
+          <strong>{t.imports.dragHere}</strong> {t.imports.or}
         </p>
         <button
           type="button"
@@ -61,10 +59,10 @@ export function UploadCard() {
         >
           {upload.isPending ? (
             <>
-              <span className="spinner" aria-hidden /> Uploading…
+              <span className="spinner" aria-hidden /> {t.imports.uploading}
             </>
           ) : (
-            'Choose file'
+            t.imports.chooseFile
           )}
         </button>
         <input

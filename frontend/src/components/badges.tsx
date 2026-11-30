@@ -1,3 +1,5 @@
+import { OUTCOME_LABELS, STATUS_LABELS } from '../i18n/he'
+
 export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger'
 
 export type DepositStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'REVIEW_REQUIRED' | 'FAILED'
@@ -6,19 +8,19 @@ export type RowOutcome = 'ACCEPTED' | 'DUPLICATE' | 'CONFLICT' | 'INVALID'
 export const DEPOSIT_STATUSES: DepositStatus[] = ['PENDING', 'PROCESSING', 'COMPLETED', 'REVIEW_REQUIRED', 'FAILED']
 export const ROW_OUTCOMES: RowOutcome[] = ['ACCEPTED', 'DUPLICATE', 'CONFLICT', 'INVALID']
 
-const STATUS: Record<DepositStatus, { label: string; tone: Tone }> = {
-  PENDING: { label: 'Pending', tone: 'neutral' },
-  PROCESSING: { label: 'Processing', tone: 'info' },
-  COMPLETED: { label: 'Completed', tone: 'success' },
-  REVIEW_REQUIRED: { label: 'Review required', tone: 'warning' },
-  FAILED: { label: 'Failed', tone: 'danger' },
+const STATUS_TONE: Record<DepositStatus, Tone> = {
+  PENDING: 'neutral',
+  PROCESSING: 'info',
+  COMPLETED: 'success',
+  REVIEW_REQUIRED: 'warning',
+  FAILED: 'danger',
 }
 
-const OUTCOME: Record<RowOutcome, { label: string; tone: Tone }> = {
-  ACCEPTED: { label: 'Accepted', tone: 'success' },
-  DUPLICATE: { label: 'Duplicate', tone: 'neutral' },
-  CONFLICT: { label: 'Conflict', tone: 'warning' },
-  INVALID: { label: 'Invalid', tone: 'danger' },
+const OUTCOME_TONE: Record<RowOutcome, Tone> = {
+  ACCEPTED: 'success',
+  DUPLICATE: 'neutral',
+  CONFLICT: 'warning',
+  INVALID: 'danger',
 }
 
 export const TONE_ACCENT: Record<Tone, string> = {
@@ -30,11 +32,11 @@ export const TONE_ACCENT: Record<Tone, string> = {
 }
 
 export function statusMeta(status: string): { label: string; tone: Tone } {
-  return STATUS[status as DepositStatus] ?? { label: status, tone: 'neutral' }
+  return { label: STATUS_LABELS[status] ?? status, tone: STATUS_TONE[status as DepositStatus] ?? 'neutral' }
 }
 
 export function outcomeMeta(outcome: string): { label: string; tone: Tone } {
-  return OUTCOME[outcome as RowOutcome] ?? { label: outcome, tone: 'neutral' }
+  return { label: OUTCOME_LABELS[outcome] ?? outcome, tone: OUTCOME_TONE[outcome as RowOutcome] ?? 'neutral' }
 }
 
 /** `live`: the badge shows a current status (spinner while processing); false for history entries. */

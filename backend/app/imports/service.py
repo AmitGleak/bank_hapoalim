@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 
 class ImportPublishError(RuntimeError):
     def __init__(self, batch_id: uuid.UUID, cause: Exception) -> None:
-        super().__init__(f"Batch {batch_id} saved but events could not be published: {cause}")
+        super().__init__(f"האצווה {batch_id} נשמרה, אך לא ניתן היה לשלוח את השורות לעיבוד: {cause}")
         self.batch_id = batch_id
 
 

@@ -26,12 +26,12 @@ async def process_batch(
 ) -> ProcessQueued:
     """Queue processing for this batch's PENDING deposits in the caller's branch."""
     if await session.get(ImportBatch, batch_id) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Batch not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "אצוות הקליטה לא נמצאה")
     pending = await service.pending_in_branch(session, batch_id, user)
     try:
         result = await service.queue_attempts(session, request.app.state.publisher, user, pending, "PROCESS")
     except service.PublishError as exc:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"Could not queue processing: {exc}") from exc
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"לא ניתן היה להתחיל את העיבוד: {exc}") from exc
     log.info("%s queued %d deposits of batch %s", user.username, len(result.queued), batch_id)
     return ProcessQueued(
         batch_id=batch_id,
@@ -51,13 +51,13 @@ async def retry_deposit(
     """Retry a FAILED deposit in the caller's branch."""
     deposit = await get_scoped_deposit(session, deposit_id, user)
     if deposit is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Deposit not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "ההפקדה לא נמצאה")
     if deposit.status != "FAILED":
-        raise HTTPException(status.HTTP_409_CONFLICT, f"Only FAILED deposits can be retried (status is {deposit.status})")
+        raise HTTPException(status.HTTP_409_CONFLICT, f"ניתן לבצע ניסיון חוזר רק להפקדה שנכשלה (הסטטוס הנוכחי: {deposit.status})")
     try:
         result = await service.queue_attempts(session, request.app.state.publisher, user, [deposit], "RETRY")
     except service.PublishError as exc:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"Could not queue retry: {exc}") from exc
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"לא ניתן היה להתחיל ניסיון חוזר: {exc}") from exc
     if not result.queued:
-        raise HTTPException(status.HTTP_409_CONFLICT, "A processing attempt for this deposit is already in flight")
+        raise HTTPException(status.HTTP_409_CONFLICT, "כבר מתבצע עיבוד עבור הפקדה זו")
     return RetryQueued(deposit_id=deposit_id, attempt_id=result.attempt_ids[deposit_id])

@@ -24,7 +24,7 @@ async def import_deposits(
     settings = get_settings()
     content = await file.read(settings.max_upload_bytes + 1)
     if len(content) > settings.max_upload_bytes:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "File too large")
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "הקובץ גדול מ-5MB")
     try:
         parsed = await run_in_threadpool(parse_workbook, content)
     except WorkbookError as exc:
@@ -50,5 +50,5 @@ async def get_import(
 ) -> ImportSummary:
     summary = await service.get_summary(session, batch_id)
     if summary is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Batch not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "אצוות הקליטה לא נמצאה")
     return summary

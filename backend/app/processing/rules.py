@@ -3,8 +3,8 @@
 Rule source: DEP-POLICY v3, section 2 (active policy):
   an ILS deposit of 50,000 or more goes to manual review. The rule applies to ILS only;
   USD deposits are processed without conversion for the threshold.
-The policy documents themselves are written in a later step (policies/); the constants
-below must stay in sync with them.
+The constants below must stay in sync with policies/DEP-POLICY_v3.md (a test checks it).
+Decision reasons are shown to bankers, so they are in Hebrew.
 """
 
 from dataclasses import dataclass
@@ -22,21 +22,27 @@ class Decision:
     policy_ref: str
 
 
+def _ils(value: Decimal) -> str:
+    return f"{value:,.2f} ש״ח"
+
+
 def decide(currency: str, amount: Decimal) -> Decision:
     if currency == "ILS" and amount >= ILS_REVIEW_THRESHOLD:
         return Decision(
             "REVIEW_REQUIRED",
-            f"ILS amount {amount} is at or above the {ILS_REVIEW_THRESHOLD} ILS review threshold; "
-            "manual review is performed outside the system",
+            f"סכום של {_ils(amount)}, בגובה סף הבדיקה של {_ils(ILS_REVIEW_THRESHOLD)} או מעליו: "
+            "ההפקדה מועברת לבדיקה ידנית, המתבצעת מחוץ למערכת",
             ACTIVE_POLICY_REF,
         )
     if currency == "ILS":
         return Decision(
-            "COMPLETED", f"ILS amount {amount} is below the {ILS_REVIEW_THRESHOLD} ILS review threshold", ACTIVE_POLICY_REF
+            "COMPLETED",
+            f"סכום של {_ils(amount)}, מתחת לסף הבדיקה של {_ils(ILS_REVIEW_THRESHOLD)}",
+            ACTIVE_POLICY_REF,
         )
     return Decision(
         "COMPLETED",
-        f"{currency} deposit: the review threshold applies to ILS only and {currency} is not converted",
+        f"הפקדה במטבע {currency}: סף הבדיקה חל על הפקדות בשקלים בלבד, והסכום אינו מומר לשקלים",
         ACTIVE_POLICY_REF,
     )
 
@@ -44,6 +50,6 @@ def decide(currency: str, amount: Decimal) -> Decision:
 def simulated_failure() -> Decision:
     return Decision(
         "FAILED",
-        "Simulated recoverable failure from the downstream posting service; an explicit retry is allowed",
+        "כשל זמני מדומה בשירות הרישום; מותר ניסיון חוזר מפורש",
         RETRY_POLICY_REF,
     )

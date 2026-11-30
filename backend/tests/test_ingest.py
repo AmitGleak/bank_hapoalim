@@ -39,10 +39,10 @@ def test_sample_file_rows():
     assert [r.row_number for r in result.valid] == [2, 3, 4, 5, 8, 9, 10, 11, 12]
     invalid = {r.row_number: r.reason for r in result.invalid}
     assert invalid == {
-        6: "amount must be positive, got -10",
-        7: "currency must be one of ['ILS', 'USD'], got 'EUR'",
-        13: "deposit_id is required",
-        14: "received_date is required",
+        6: "הסכום חייב להיות חיובי (התקבל -10)",
+        7: "ערך לא חוקי בשדה currency: EUR (מותר: ILS, USD)",
+        13: "השדה deposit_id חסר",
+        14: "השדה received_date חסר",
     }
 
 
@@ -55,19 +55,19 @@ def test_float_amount_is_converted_exactly():
 @pytest.mark.parametrize(
     ("field", "value", "reason"),
     [
-        ("amount", 10.005, "at most 2 decimal places"),
-        ("amount", 0, "must be positive"),
-        ("amount", True, "must be a number"),
-        ("amount", "abc", "must be a number"),
-        ("amount", None, "amount is required"),
-        ("branch_id", "EAST", "branch_id must be one of"),
-        ("branch_id", "north", "branch_id must be one of"),
-        ("currency", "EUR", "currency must be one of"),
-        ("deposit_id", "   ", "deposit_id is required"),
-        ("deposit_id", 1001, "deposit_id must be text"),
-        ("customer_id", None, "customer_id is required"),
-        ("received_date", "2026-11-23", "valid Excel date"),
-        ("received_date", -5, "valid Excel date"),
+        ("amount", 10.005, "לכל היותר 2 ספרות"),
+        ("amount", 0, "חייב להיות חיובי"),
+        ("amount", True, "חייב להיות מספר"),
+        ("amount", "abc", "חייב להיות מספר"),
+        ("amount", None, "השדה amount חסר"),
+        ("branch_id", "EAST", "ערך לא חוקי בשדה branch_id"),
+        ("branch_id", "north", "ערך לא חוקי בשדה branch_id"),
+        ("currency", "EUR", "ערך לא חוקי בשדה currency"),
+        ("deposit_id", "   ", "השדה deposit_id חסר"),
+        ("deposit_id", 1001, "השדה deposit_id חייב להכיל טקסט"),
+        ("customer_id", None, "השדה customer_id חסר"),
+        ("received_date", "2026-11-23", "אינו תאריך Excel תקין"),
+        ("received_date", -5, "אינו תאריך Excel תקין"),
     ],
 )
 def test_invalid_values(field, value, reason):
@@ -80,7 +80,7 @@ def test_invalid_values(field, value, reason):
 def test_all_errors_reported_together():
     row = validate_row(3, {**GOOD, "amount": -1, "currency": "EUR"})
     assert isinstance(row, InvalidRow)
-    assert "amount must be positive" in row.reason and "currency must be one of" in row.reason
+    assert "חייב להיות חיובי" in row.reason and "ערך לא חוקי בשדה currency" in row.reason
 
 
 def test_excel_serial_date_accepted():
@@ -109,9 +109,9 @@ def test_blank_rows_skipped_and_columns_by_name():
 @pytest.mark.parametrize(
     ("content", "message"),
     [
-        (b"not an xlsx", "Not a readable .xlsx"),
-        (make_xlsx([], sheet="Other"), "Sheet 'Deposits' not found"),
-        (make_xlsx([], header=["deposit_id", "amount"]), "Missing columns"),
+        (b"not an xlsx", "אינו קובץ Excel תקין"),
+        (make_xlsx([], sheet="Other"), "הגיליון 'Deposits' לא נמצא"),
+        (make_xlsx([], header=["deposit_id", "amount"]), "עמודות חסרות"),
     ],
 )
 def test_unusable_workbooks(content, message):
