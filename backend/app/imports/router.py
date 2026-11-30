@@ -7,7 +7,7 @@ from app.core.config import get_settings
 from app.core.database import SessionDep
 from app.imports import service
 from app.imports.parser import WorkbookError, parse_workbook
-from app.imports.schemas import ImportAccepted, ImportSummary
+from app.imports.schemas import ImportAccepted, ImportBatchItem, ImportSummary
 from app.users.dependencies import require_roles
 from app.users.models import User
 
@@ -37,8 +37,8 @@ async def import_deposits(
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
 
 
-@router.get("", response_model=list[ImportAccepted])
-async def list_imports(session: SessionDep, _user: User = require_roles("ops")) -> list[ImportAccepted]:
+@router.get("", response_model=list[ImportBatchItem])
+async def list_imports(session: SessionDep, _user: User = require_roles("ops")) -> list[ImportBatchItem]:
     return await service.list_batches(session)
 
 

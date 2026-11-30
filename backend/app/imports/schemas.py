@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel
@@ -11,6 +12,17 @@ class ImportAccepted(BaseModel):
     batch_id: uuid.UUID
     total_rows: int
     published: int
+    invalid: int
+
+
+class ImportBatchItem(BaseModel):
+    """One line of the batch list."""
+
+    batch_id: uuid.UUID
+    filename: str
+    uploaded_by: str
+    created_at: datetime
+    total_rows: int
     invalid: int
 
 

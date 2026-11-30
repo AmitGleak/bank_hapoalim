@@ -8,7 +8,7 @@ from app.core.kafka.producer import EventPublisher
 from app.imports.events import deposit_imported
 from app.imports.models import ImportBatch, ImportRowResult
 from app.imports.parser import ParseResult
-from app.imports.schemas import OUTCOMES, ImportAccepted, ImportSummary, RowResultOut
+from app.imports.schemas import OUTCOMES, ImportAccepted, ImportBatchItem, ImportSummary, RowResultOut
 from app.users.models import User
 
 log = logging.getLogger(__name__)
@@ -87,7 +87,7 @@ async def get_summary(session: AsyncSession, batch_id: uuid.UUID) -> ImportSumma
     )
 
 
-async def list_batches(session: AsyncSession) -> list[ImportAccepted]:
+async def list_batches(session: AsyncSession) -> list[ImportBatchItem]:
     invalid_counts = (
         select(ImportRowResult.batch_id, func.count().label("n"))
         .where(ImportRowResult.outcome == "INVALID")
@@ -96,12 +96,20 @@ async def list_batches(session: AsyncSession) -> list[ImportAccepted]:
     )
     rows = (
         await session.execute(
-            select(ImportBatch, func.coalesce(invalid_counts.c.n, 0))
+            select(ImportBatch, User.username, func.coalesce(invalid_counts.c.n, 0))
+            .join(User, User.id == ImportBatch.uploaded_by)
             .outerjoin(invalid_counts, invalid_counts.c.batch_id == ImportBatch.id)
             .order_by(ImportBatch.created_at.desc())
         )
     ).all()
     return [
-        ImportAccepted(batch_id=b.id, total_rows=b.total_rows, published=b.total_rows - n, invalid=n)
-        for b, n in rows
+        ImportBatchItem(
+            batch_id=b.id,
+            filename=b.filename,
+            uploaded_by=username,
+            created_at=b.created_at,
+            total_rows=b.total_rows,
+            invalid=n,
+        )
+        for b, username, n in rows
     ]

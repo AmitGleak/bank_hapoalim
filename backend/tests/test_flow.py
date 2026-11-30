@@ -69,6 +69,21 @@ async def test_import_summary_with_row_reasons(client, publisher, drain):
     assert rows[6]["outcome"] == "INVALID" and "positive" in rows[6]["reason"]
 
 
+async def test_batch_list(client, drain):
+    await imported(client, drain)
+    second = await upload_sample(client)
+    batches = (await client.get("/imports", headers=as_user("ops"))).json()
+    assert [b["batch_id"] for b in batches][0] == second["batch_id"]  # newest first
+    assert {k: batches[0][k] for k in ("filename", "uploaded_by", "total_rows", "invalid")} == {
+        "filename": "deposits.xlsx",
+        "uploaded_by": "ops",
+        "total_rows": 13,
+        "invalid": 4,
+    }
+    assert batches[0]["created_at"]
+    assert (await client.get("/imports", headers=as_user("banker"))).status_code == 403
+
+
 async def test_bad_file_rejected(client):
     resp = await client.post("/imports", headers=as_user("ops"), files={"file": ("x.xlsx", b"nope")})
     assert resp.status_code == 422

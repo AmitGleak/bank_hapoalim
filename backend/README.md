@@ -336,7 +336,7 @@ erDiagram
 | Method | Path | Roles | Purpose |
 |---|---|---|---|
 | POST | `/imports` | ops | Upload an xlsx. Returns `202 {batch_id, total_rows, published, invalid}`. |
-| GET | `/imports` | ops | List batches |
+| GET | `/imports` | ops | List batches, newest first: file, uploader, time, rows, invalid rows |
 | GET | `/imports/{batch_id}` | ops | Batch summary: counts by outcome, `pending`, `complete`, and each row's outcome with its reason |
 | POST | `/imports/{batch_id}/process` | banker, manager | Queue the batch's **PENDING deposits in the caller's branch**. Returns `{queued, already_in_flight}`. |
 | POST | `/deposits/{id}/retry` | banker, manager | Retry a `FAILED` deposit. Another branch's deposit → 404; any other status, or a retry already in flight → 409. |
