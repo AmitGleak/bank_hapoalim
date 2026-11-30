@@ -2,6 +2,8 @@
 
 FDE take-home: a system that imports deposits from Excel, processes them asynchronously against the deposit policy, lets bankers see what happened to each deposit, and answers their questions with a read-only assistant grounded in the bank's (mock) Hebrew policies.
 
+New to the project? Start with the [design document](docs/design.md): a diagram of the application's main components and a table of their technologies.
+
 | Part | Folder | Guide |
 |---|---|---|
 | Backend: FastAPI, Kafka, PostgreSQL, Elasticsearch, Claude Haiku 5.5 agent | `backend/` | [backend/README.md](backend/README.md): setup, architecture, RAG, agent, data model, API, tests |
