@@ -9,14 +9,16 @@ import logging
 import uuid
 from dataclasses import dataclass, field
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import events
-from app.db import SessionLocal
-from app.kafka_producer import EventPublisher
-from app.models import Deposit, ProcessingAttempt, User
+from app.core.database import SessionLocal
+from app.core.kafka.producer import EventPublisher
+from app.deposits.models import Deposit
+from app.processing.events import process_requested
+from app.processing.models import ProcessingAttempt
+from app.users.models import User
 
 log = logging.getLogger(__name__)
 
@@ -30,6 +32,21 @@ class QueueResult:
     queued: list[str] = field(default_factory=list)  # deposit IDs with a new attempt
     already_in_flight: list[str] = field(default_factory=list)
     attempt_ids: dict[str, uuid.UUID] = field(default_factory=dict)
+
+
+async def pending_in_branch(session: AsyncSession, batch_id: uuid.UUID, user: User) -> list[Deposit]:
+    """The batch's PENDING deposits in the caller's branch (branch scope enforced server-side)."""
+    return list(
+        (
+            await session.scalars(
+                select(Deposit)
+                .where(Deposit.batch_id == batch_id)
+                .where(Deposit.branch_id == user.branch_id)
+                .where(Deposit.status == "PENDING")
+                .order_by(Deposit.deposit_id)
+            )
+        ).all()
+    )
 
 
 async def queue_attempts(
@@ -68,7 +85,7 @@ async def queue_attempts(
     try:
         await publisher.publish_many(
             [
-                (dep_id, events.process_requested(att_id, dep_id, batch_of[dep_id], kind, user.username))
+                (dep_id, process_requested(att_id, dep_id, batch_of[dep_id], kind, user.username))
                 for dep_id, att_id in result.attempt_ids.items()
             ]
         )

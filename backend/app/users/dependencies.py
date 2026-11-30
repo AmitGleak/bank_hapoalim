@@ -2,19 +2,17 @@
 
 The caller sends `X-User: <username>`. The server looks the user up in the database
 and derives role and branch from the stored row — the client never asserts its own
-branch. A real deployment would replace this with SSO/JWT validation.
+branch. A real deployment would replace this with SSO/JWT validation that yields the
+same User object.
 """
 
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db import get_session
-from app.models import User
-
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
+from app.core.database import SessionDep
+from app.users.models import User
 
 
 async def current_user(

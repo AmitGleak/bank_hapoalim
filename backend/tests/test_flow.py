@@ -6,8 +6,9 @@ Kafka is replaced by FakePublisher + drain() (see conftest.py).
 import pytest
 from sqlalchemy import func, select
 
-from app.db import SessionLocal
-from app.models import Deposit, DepositStatusHistory, ProcessingAttempt
+from app.core.database import SessionLocal
+from app.deposits.models import Deposit, DepositStatusHistory
+from app.processing.models import ProcessingAttempt
 from tests.conftest import as_user, upload_sample
 
 

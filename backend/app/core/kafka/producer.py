@@ -4,7 +4,7 @@ from typing import Any
 
 from aiokafka import AIOKafkaProducer
 
-from app.config import Settings
+from app.core.config import Settings
 
 
 class EventPublisher:

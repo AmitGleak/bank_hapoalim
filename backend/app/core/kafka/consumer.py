@@ -1,27 +1,45 @@
 """Kafka consumer loop for `deposits.events`.
 
-Delivery semantics: at-least-once. For every message we commit the DB transaction first
-and the Kafka offset second, so a crash between the two re-delivers the message; the
-handlers are idempotent, so re-delivery has no business effect.
+Delivery semantics: at-least-once. For every message the handler commits its DB work
+first and the Kafka offset is committed second, so a crash between the two re-delivers
+the message; handlers are idempotent, so re-delivery has no business effect.
+
+The consumer knows nothing about business logic: main.py passes a map of
+event_type -> handler, and each handler lives in its own module.
 """
 
 import asyncio
 import json
 import logging
+from collections.abc import Awaitable, Callable, Mapping
+from typing import Any
 
 from aiokafka import AIOKafkaConsumer, ConsumerRecord, TopicPartition
 
-from app.config import Settings
-from app.db import SessionLocal
-from app.handlers import handle_event
+from app.core.config import Settings
+from app.core.database import SessionFactory, SessionLocal
 
 log = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 5
 
+# A handler gets a session factory (it owns its transactions) and the event payload,
+# and returns a short outcome string for logging.
+EventHandler = Callable[[SessionFactory, dict[str, Any]], Awaitable[str]]
+
+
+async def dispatch(handlers: Mapping[str, EventHandler], session_factory: SessionFactory, event: dict[str, Any]) -> str:
+    event_type = event.get("event_type")
+    handler = handlers.get(event_type)  # type: ignore[arg-type]
+    if handler is None:
+        log.warning("Unknown event type %r; skipping event %s", event_type, event.get("event_id"))
+        return "IGNORED"
+    return await handler(session_factory, event["payload"])
+
 
 class DepositConsumer:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, handlers: Mapping[str, EventHandler]) -> None:
+        self._handlers = handlers
         self._consumer = AIOKafkaConsumer(
             settings.kafka_topic,
             bootstrap_servers=settings.kafka_bootstrap,
@@ -60,7 +78,7 @@ class DepositConsumer:
 
         for attempt in range(1, MAX_ATTEMPTS + 1):
             try:
-                outcome = await handle_event(SessionLocal, event)
+                outcome = await dispatch(self._handlers, SessionLocal, event)
                 log.info("%s %s -> %s", where, event.get("event_type"), outcome)
                 return
             except (KeyError, ValueError, TypeError):

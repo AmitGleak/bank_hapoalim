@@ -7,7 +7,7 @@ from io import BytesIO
 import openpyxl
 import pytest
 
-from app.ingest import InvalidRow, ValidRow, WorkbookError, parse_workbook, validate_row
+from app.imports.parser import InvalidRow, ValidRow, WorkbookError, parse_workbook, validate_row
 from tests.conftest import SAMPLE_XLSX
 
 HEADER = ["deposit_id", "customer_id", "branch_id", "amount", "currency", "received_date"]

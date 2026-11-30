@@ -1,15 +1,9 @@
 from fastapi import APIRouter
-from pydantic import BaseModel
 
-from app.auth import CurrentUser
+from app.users.dependencies import CurrentUser
+from app.users.schemas import UserOut
 
 router = APIRouter(prefix="/users", tags=["users"])
-
-
-class UserOut(BaseModel):
-    username: str
-    role: str
-    branch_id: str | None
 
 
 @router.get("/me", response_model=UserOut)

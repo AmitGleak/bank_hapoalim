@@ -48,9 +48,9 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 from httpx import ASGITransport, AsyncClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
-from app.db import SessionLocal  # noqa: E402
-from app.handlers import handle_event  # noqa: E402
-from app.main import app  # noqa: E402
+from app.core.database import SessionLocal  # noqa: E402
+from app.core.kafka.consumer import dispatch  # noqa: E402
+from app.main import EVENT_HANDLERS, app  # noqa: E402
 
 
 class FakePublisher:
@@ -91,7 +91,7 @@ def drain(publisher: FakePublisher):
         batch = list(publisher.events)
         if not replay:
             publisher.events.clear()
-        return [await handle_event(SessionLocal, event) for _key, event in batch]
+        return [await dispatch(EVENT_HANDLERS, SessionLocal, event) for _key, event in batch]
 
     return _drain
 

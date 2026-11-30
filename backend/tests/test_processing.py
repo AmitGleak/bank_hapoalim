@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.processing import ACTIVE_POLICY_REF, decide
+from app.processing.rules import ACTIVE_POLICY_REF, decide
 
 
 @pytest.mark.parametrize(
